@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🏥 Healthcare API Automation Framework
+# Healthcare API Automation Framework
 
 **API test automation for a healthcare records server (HL7 FHIR), with Karate, Java and Docker**
 
@@ -274,6 +274,12 @@ GitHub Actions runs the suite on every push to `main`, on every pull request, an
 - Every patient and clinical value in this project is **synthetic**. The framework never uses real health data.
 - The public HAPI test server is shared and is reset from time to time, so its data can change at any time. The Docker server is the default for local runs and CI.
 - The project tests the FHIR API, not clinical rules: it checks that data is stored, linked and returned correctly, not whether a value is medically normal.
+
+---
+
+> [!NOTE]
+> **Project status: Completed ✅**
+> This repository is finished and is no longer being updated. All projects were last verified to work correctly as of **November 27, 2026**. Later changes to browsers, libraries or dependencies may affect how some projects run.
 
 ---
 
