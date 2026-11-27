@@ -1,68 +1,73 @@
 <div align="center">
 
-# 🐾 Pet Store API Automation Framework
+# 🏥 Healthcare API Automation Framework
 
-**API test automation for an online pet store, with Karate, Java and a Dockerized API**
+**API test automation for a healthcare records server (HL7 FHIR), with Karate, Java and Docker**
 
 ![Karate](https://img.shields.io/badge/Karate-000000?style=flat-square)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
 ![Maven](https://img.shields.io/badge/Maven-C71A36?style=flat-square&logo=apachemaven&logoColor=white)
 ![JUnit5](https://img.shields.io/badge/JUnit5-25A162?style=flat-square&logo=junit5&logoColor=white)
+![HL7 FHIR](https://img.shields.io/badge/HL7_FHIR-R4-E44D26?style=flat-square)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 
 </div>
 
 > [!NOTE]
-> **Status: in progress 🚧** · The scope and architecture are defined. Implementation starts with the framework core and the Pet endpoints.
+> **Status: in progress 🚧** · The scope and architecture are defined. Implementation starts with the framework core and the Patient resource.
 
 ---
 
 ## 💡 About
 
-A test automation framework for the **[Swagger Petstore API (OpenAPI 3)](https://petstore3.swagger.io/)**, the reference REST API of an online pet store. It covers the three parts of the business: the **pet catalog**, **store orders and inventory**, and **customer accounts**.
+A test automation framework for **[HAPI FHIR](https://hapi.fhir.org/)**, the most widely used open-source server for **HL7 FHIR R4**, the international standard hospitals, clinics and health apps use to exchange medical records through REST APIs.
 
-The API under test runs in a **Docker container** started by the CI pipeline, so every run starts from a clean, known state and does not depend on a shared public server. The same tests can also point to the public instance.
+It covers what a healthcare system does every day: **registering patients**, **booking appointments with practitioners**, **recording vital signs**, and **reading a patient's full record**, plus the rules of the standard: versioning, search, validation and transactions.
+
+The FHIR server runs in a **Docker container** started by the CI pipeline, so every run starts from a clean, known state and does not depend on a shared public server. The same tests can also point to the public HAPI test server.
 
 The project uses Karate the way it works best:
 
-| Technique                               | What it is used for                                                                    |
-| --------------------------------------- | -------------------------------------------------------------------------------------- |
-| **Gherkin feature files**               | Tests that read like the API contract: `Given`, `When`, `Then`                         |
-| **Fuzzy matching and JSON schemas**     | Checking the shape of every response (`#number`, `#string`, `##object`, `#[] #object`) |
-| **`Scenario Outline` and CSV data**     | Data-driven tests: one scenario, many data sets                                        |
-| **Reusable features with `call`**       | Setup and clean-up shared by many tests (create a pet, place an order)                 |
-| **Request chaining**                    | The output of one call feeds the next: create → read → update → delete                 |
-| **`karate-config.js` and `karate.env`** | The same tests against the Docker API or the public instance                           |
-| **Tags and the parallel runner**        | `@smoke`, `@regression`, `@negative`, run in parallel threads                          |
+| Technique                               | What it is used for                                                                       |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Gherkin feature files**               | Tests that read like the API contract: `Given`, `When`, `Then`                            |
+| **Fuzzy matching and JSON schemas**     | Checking the shape of every FHIR resource (`#string`, `#regex`, `##array`, `#[] #object`) |
+| **`Scenario Outline` and CSV data**     | Data-driven tests: one scenario, many patients, vital signs or invalid inputs             |
+| **Reusable features with `call`**       | Shared setup and clean-up: create a patient, a practitioner or an appointment             |
+| **Request chaining**                    | The output of one call feeds the next: register → book → record → read                    |
+| **JSON templates**                      | FHIR resources built from templates with unique identifiers                               |
+| **`karate-config.js` and `karate.env`** | The same tests against the Docker server or the public test server                        |
+| **Tags and the parallel runner**        | `@smoke`, `@regression`, `@negative`, run in parallel threads                             |
 
 **Design goals**
 
-- **Independent tests:** each scenario creates its own data with unique ids and deletes it at the end.
-- **The contract first:** every response is checked against a schema, not only its status code.
-- **Positive and negative cases:** invalid ids, missing fields, wrong types and unknown resources.
-- **A clean environment:** the API runs in Docker in CI, so results do not depend on other users.
+- **Independent tests:** each scenario creates its own patients and resources with unique identifiers, and deletes them at the end.
+- **The standard as the contract:** responses are checked against FHIR rules, not only status codes: `resourceType`, `meta.versionId`, `Location` headers and `OperationOutcome` errors.
+- **Positive and negative cases:** invalid resources, unknown ids, deleted records and wrong content types.
+- **Synthetic data only:** every patient is fictional and generated by the tests. No real health data is used.
 
 ---
 
 ## 🧪 Test scope
 
-| Area             | What is tested                                                                                          | Status  |
-| ---------------- | ------------------------------------------------------------------------------------------------------- | ------- |
-| Pet catalog      | Create, read, update and delete pets; find by status and by tags; form updates; invalid and unknown ids | Planned |
-| Store            | Place, read and delete orders; inventory by status; order quantities and dates                          | Planned |
-| Users            | Create users (one and in bulk), log in and out, read, update and delete                                 | Planned |
-| Contract         | JSON schema of every response, headers and content types                                                | Planned |
-| Negative cases   | Missing fields, wrong types, unknown resources, invalid ids, and what the API answers                   | Planned |
-| End-to-end flows | A customer signs up, buys a pet and the pet is marked as sold                                           | Planned |
+| Area                  | What is tested                                                                                                                  | Status  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Patients              | Register, read, update and delete; search by name, birth date and identifier; conditional create without duplicates             | Planned |
+| Versioning            | Each update creates a new version; reading an old version (`vread`) and the history (`_history`)                                | Planned |
+| Appointments          | Practitioners, booking an appointment for a patient, changing its status, searching by patient and date                         | Planned |
+| Vital signs           | Observations with LOINC codes (heart rate, blood pressure, temperature), search by patient and code                             | Planned |
+| Transactions          | A `Bundle` that registers a patient and their vital signs in one atomic request; paging with `_count`                           | Planned |
+| Validation and errors | `$validate`, invalid resources, unknown ids (404), deleted records (410), wrong content type (415), all with `OperationOutcome` | Planned |
+| End-to-end flow       | A patient is registered, books an appointment, has vital signs recorded, and their full record is read with `$everything`       | Planned |
 
 ### Risk-based priorities
 
-| Priority     | Features                                         |
-| ------------ | ------------------------------------------------ |
-| **Critical** | Pet catalog CRUD, placing orders                 |
-| **High**     | Users and login, inventory, find by status       |
-| **Medium**   | Find by tags, bulk user creation, error messages |
+| Priority     | Features                                                               |
+| ------------ | ---------------------------------------------------------------------- |
+| **Critical** | Patient records, vital signs linked to the right patient, transactions |
+| **High**     | Appointments, search, versioning, validation                           |
+| **Medium**   | Paging, history, error message details                                 |
 
 Detailed test cases will be documented in `docs/test-cases.md`, and defects found in `docs/defects.md`.
 
@@ -70,111 +75,118 @@ Detailed test cases will be documented in `docs/test-cases.md`, and defects foun
 
 ## 🛠️ Tech stack
 
-| Purpose        | Tool                                                   |
-| -------------- | ------------------------------------------------------ |
-| Language       | Java 21 and Gherkin                                    |
-| API testing    | Karate                                                 |
-| Test runner    | JUnit 5 with the Karate parallel runner                |
-| Build          | Maven                                                  |
-| API under test | Swagger Petstore 3, in Docker (`swaggerapi/petstore3`) |
-| Test data      | CSV and JSON files, plus data generated in JavaScript  |
-| Reporting      | Karate HTML report                                     |
-| CI/CD          | GitHub Actions, with the API as a service container    |
-| IDE            | IntelliJ IDEA                                          |
+| Purpose        | Tool                                                                   |
+| -------------- | ---------------------------------------------------------------------- |
+| Language       | Java 21 and Gherkin                                                    |
+| API testing    | Karate                                                                 |
+| Test runner    | JUnit 5 with the Karate parallel runner                                |
+| Build          | Maven                                                                  |
+| API under test | HAPI FHIR JPA Server (FHIR R4), in Docker (`hapiproject/hapi`)         |
+| Test data      | JSON templates and CSV files, with identifiers generated in JavaScript |
+| Reporting      | Karate HTML report                                                     |
+| CI/CD          | GitHub Actions, with the FHIR server as a service container            |
+| IDE            | IntelliJ IDEA                                                          |
 
 ---
 
 ## 🏗️ Architecture
 
 ```text
-petstore-api-automation-framework
+healthcare-api-automation-framework
 ├── src/test/java/
-│   ├── karate-config.js         Base URL and settings per environment (docker, public)
-│   ├── logback-test.xml         Logging
-│   └── petstore/
-│       ├── PetStoreTest.java    Parallel runner, filtered by tags
-│       ├── pet/                 pet.feature, find-pets.feature
-│       ├── store/               orders.feature, inventory.feature
-│       ├── user/                users.feature, login.feature
-│       ├── flows/               customer-buys-a-pet.feature
+│   ├── karate-config.js           Base URL and settings per environment (docker, public)
+│   ├── logback-test.xml           Logging
+│   └── healthcare/
+│       ├── HealthcareTest.java    Parallel runner, filtered by tags
+│       ├── patient/               patient.feature, patient-search.feature, versioning.feature
+│       ├── appointment/           practitioner.feature, appointment.feature
+│       ├── observation/           vital-signs.feature
+│       ├── bundle/                transaction.feature, paging.feature
+│       ├── validation/            validate.feature, errors.feature
+│       ├── flows/                 patient-visit.feature
 │       └── common/
-│           ├── helpers/         Reusable features: create-pet, create-order, create-user, clean-up
-│           ├── schemas/         JSON schemas: pet, order, user, api-response
-│           ├── data/            CSV and JSON test data
-│           └── utils/           JavaScript helpers: unique ids, dates, random names
-├── docs/                        Test strategy, test plan, test cases and defects
-├── docker-compose.yml           The Petstore API for local runs
+│           ├── helpers/           Reusable features: create-patient, create-practitioner,
+│           │                      book-appointment, clean-up
+│           ├── templates/         FHIR resource templates: Patient, Practitioner,
+│           │                      Appointment, Observation, Bundle
+│           ├── schemas/           Expected shapes of resources and OperationOutcome
+│           ├── data/              CSV test data: patients, vital signs, invalid inputs
+│           └── utils/             JavaScript helpers: unique identifiers, dates
+├── docs/                          Test strategy, test plan, test cases and defects
+├── docker-compose.yml             The HAPI FHIR server for local runs
 └── pom.xml
 ```
 
 **How a test flows:**
 
 ```text
-   karate-config.js     ──►  base URL for the environment (Docker or public)
+   karate-config.js         ──►  FHIR base URL for the environment (Docker or public)
           │
-   call create-pet      ──►  POST /pet with a unique id   (setup)
+   call create-patient      ──►  POST /Patient with a unique identifier   (setup)
           │
-   the request under test, for example PUT /pet
+   the request under test, for example POST /Observation for that patient
           │
-   match response == schema  ──►  status, body shape and values
+   match response == schema  ──►  status, resourceType, references and values
           │
-   call clean-up        ──►  DELETE /pet/{id}
+   call clean-up            ──►  DELETE the resources the test created
 ```
 
 ---
 
 ## ✍️ Examples
 
-**CRUD with a schema check and request chaining**
+**Register a patient and check versioning**
 
 ```gherkin
-Feature: Pet catalog
+Feature: Patients
 
   Background:
-    * url baseUrl
-    * def petSchema = read('classpath:petstore/common/schemas/pet.json')
+    * url fhirBaseUrl
+    * configure headers = { Accept: 'application/fhir+json', 'Content-Type': 'application/fhir+json' }
+    * def patient = read('classpath:healthcare/common/templates/patient.json')
 
   @smoke
-  Scenario: A new pet can be found, renamed and removed
-    * def pet = { id: '#(uniqueId())', name: 'Luna', status: 'available', photoUrls: [] }
-
-    Given path 'pet'
-    And request pet
+  Scenario: A registered patient gets a new version when their phone number changes
+    Given path 'Patient'
+    And request patient
     When method post
-    Then status 200
-    And match response == petSchema
+    Then status 201
+    And match response.resourceType == 'Patient'
+    And match response.meta.versionId == '1'
+    * def patientId = response.id
 
-    Given path 'pet', pet.id
-    When method get
-    Then status 200
-    And match response.name == 'Luna'
-
-    * set pet.name = 'Luna II'
-    Given path 'pet'
-    And request pet
+    * set response.telecom[0].value = '+1 514 555 0199'
+    Given path 'Patient', patientId
+    And request response
     When method put
     Then status 200
-    And match response.name == 'Luna II'
+    And match response.meta.versionId == '2'
 
-    Given path 'pet', pet.id
-    When method delete
+    Given path 'Patient', patientId, '_history', '1'
+    When method get
     Then status 200
+    And match response.telecom[0].value != '+1 514 555 0199'
 ```
 
-**Data-driven negative cases**
+**Data-driven vital signs**
 
 ```gherkin
-  @negative
-  Scenario Outline: An invalid pet id is rejected: <id>
-    Given path 'pet', '<id>'
-    When method get
-    Then status <expected>
+  @regression
+  Scenario Outline: A <vitalSign> of <value> <unit> is recorded for the patient
+    * def observation = call read('classpath:healthcare/common/helpers/build-observation.feature') { patientId: '#(patientId)', loinc: '<loinc>', value: <value>, unit: '<unit>' }
+
+    Given path 'Observation'
+    And request observation.resource
+    When method post
+    Then status 201
+    And match response.subject.reference == 'Patient/' + patientId
+    And match response.valueQuantity.value == <value>
 
     Examples:
-      | id          | expected |
-      | -1          | 404      |
-      | abc         | 400      |
-      | 99999999999 | 404      |
+      | vitalSign   | loinc  | value | unit  |
+      | heart rate  | 8867-4 | 72    | /min  |
+      | temperature | 8310-5 | 36.8  | Cel   |
+      | weight      | 29463-7| 68.5  | kg    |
 ```
 
 ---
@@ -184,19 +196,19 @@ Feature: Pet catalog
 **Requirements:** Java 21, Maven and Docker.
 
 ```bash
-# Start the Petstore API on http://localhost:8080
+# Start the FHIR server on http://localhost:8080/fhir (it takes about a minute)
 docker compose up -d
 
-# Run every test against the Docker API
+# Run every test against the Docker server
 mvn test
 
 # Run one group of tests
 mvn test -Dkarate.options="--tags @smoke"
 
-# Run against the public instance
+# Run against the public HAPI test server
 mvn test -Dkarate.env=public
 
-# Stop the API
+# Stop the server
 docker compose down
 ```
 
@@ -208,7 +220,7 @@ The HTML report is saved in `target/karate-reports/karate-summary.html`.
 
 GitHub Actions will run the suite on every push to `main` and on every pull request:
 
-- **API as a service container:** the Petstore API starts in Docker inside the pipeline, so every run starts from the same state.
+- **FHIR server as a service container:** HAPI FHIR starts in Docker inside the pipeline, and the tests wait until it is ready.
 - **Parallel run:** the features run in parallel threads.
 - **Artifacts and published report:** the Karate HTML report, published on GitHub Pages.
 
@@ -217,12 +229,13 @@ GitHub Actions will run the suite on every push to `main` and on every pull requ
 ## 🗺️ Roadmap
 
 - [ ] Framework core: Maven, Karate, the parallel runner, `karate-config.js`, Docker Compose
-- [ ] Pet catalog: CRUD, find by status and tags, schemas
-- [ ] Store: orders and inventory
-- [ ] Users: accounts, login and logout
-- [ ] Negative and data-driven tests
-- [ ] End-to-end flow: a customer buys a pet
-- [ ] CI with GitHub Actions and the API as a service container
+- [ ] Patients: CRUD, search, conditional create and versioning
+- [ ] Appointments and practitioners
+- [ ] Vital signs with LOINC codes
+- [ ] Transactions and paging with `Bundle`
+- [ ] Validation and error handling with `OperationOutcome`
+- [ ] End-to-end flow: a patient visit
+- [ ] CI with GitHub Actions and the FHIR server as a service container
 - [ ] Report published on GitHub Pages
 - [ ] Test strategy, test plan, test cases and defect reports
 
@@ -230,8 +243,9 @@ GitHub Actions will run the suite on every push to `main` and on every pull requ
 
 ## ⚠️ Known limitations
 
-- Swagger Petstore is a sample API: it keeps data in memory and some validations are loose. When it answers differently from its own OpenAPI contract, that is reported as a defect in `docs/defects.md`.
-- The public instance is shared with other users, so its data can change at any time. The Docker API is the default for local runs and CI.
+- Every patient and clinical value in this project is **synthetic**. The framework never uses real health data.
+- The public HAPI test server is shared and is reset from time to time, so its data can change at any time. The Docker server is the default for local runs and CI.
+- The project tests the FHIR API, not clinical rules: it checks that data is stored, linked and returned correctly, not whether a value is medically normal.
 
 ---
 
