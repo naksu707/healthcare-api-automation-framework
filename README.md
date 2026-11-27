@@ -12,10 +12,25 @@
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
 
+[![API tests](https://github.com/naksu707/healthcare-api-automation-framework/actions/workflows/api-tests.yml/badge.svg)](https://github.com/naksu707/healthcare-api-automation-framework/actions/workflows/api-tests.yml)
+
+**[📊 Latest test report](https://naksu707.github.io/healthcare-api-automation-framework/)** · **[🧪 Test cases](docs/test-cases.md)** · **[🧭 Test strategy](docs/test-strategy.md)** · **[🗓️ Test plan](docs/test-plan.md)** · **[🐞 Defects](docs/defects.md)**
+
 </div>
 
-> [!NOTE]
-> **Status: in progress 🚧** · Phases 1 and 2 are done: the framework core and CI, patients (register, search, versions, deletion), practitioners and appointments, vital signs with LOINC codes, and validation errors. Transactions, the end-to-end flow and the published report come next.
+---
+
+## 📈 In numbers
+
+|                           |                                                                                                                                                     |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **44** scenarios          | Patients 15 · Appointments 7 · Vital signs 11 · Transactions 3 · Validation 7 · End-to-end 1 (43 in the normal run, plus 1 that documents a defect) |
+| **4** FHIR resources      | Patient, Practitioner, Appointment and Observation, plus `Bundle` and `OperationOutcome`                                                            |
+| **7** vital signs         | Heart rate, respiratory rate, temperature, oxygen saturation, weight, height and blood pressure, with LOINC codes                                   |
+| **10** data sets from CSV | 4 patients and 6 vital signs                                                                                                                        |
+| **5** parallel threads    | The whole suite runs in seconds against a fresh server                                                                                              |
+| **0** shared data         | Every resource is synthetic, created by its test and deleted after it                                                                               |
+| **1** defect found        | Documented with steps, the server's answer and the HTTP reference                                                                                   |
 
 ---
 
@@ -51,15 +66,15 @@ The project uses Karate the way it works best:
 
 ## 🧪 Test scope
 
-| Area                  | What is tested                                                                                                                  | Status                                                                      |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
-| Patients              | Register, read, update and delete; search by name, birth date and identifier; conditional create without duplicates             | ✅ Done                                                                     |
-| Versioning            | Each update creates a new version; reading an old version (`vread`) and the history (`_history`)                                | ✅ Done                                                                     |
-| Appointments          | Practitioners, booking an appointment for a patient, changing its status, searching by patient and date                         | ✅ Done                                                                     |
-| Vital signs           | Observations with LOINC codes (heart rate, blood pressure, temperature), search by patient and code                             | ✅ Done                                                                     |
-| Transactions          | A `Bundle` that registers a patient and their vital signs in one atomic request; paging with `_count`                           | Planned                                                                     |
-| Validation and errors | `$validate`, invalid resources, unknown ids (404), deleted records (410), wrong content type (415), all with `OperationOutcome` | 🟡 Started: invalid codes, wrong resource type, invalid JSON, unknown types |
-| End-to-end flow       | A patient is registered, books an appointment, has vital signs recorded, and their full record is read with `$everything`       | Planned                                                                     |
+| Area                  | What is tested                                                                                                                  | Status  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------- |
+| Patients              | Register, read, update and delete; search by name, birth date and identifier; conditional create without duplicates             | ✅ Done |
+| Versioning            | Each update creates a new version; reading an old version (`vread`) and the history (`_history`)                                | ✅ Done |
+| Appointments          | Practitioners, booking an appointment for a patient, changing its status, searching by patient and date                         | ✅ Done |
+| Vital signs           | Observations with LOINC codes (heart rate, blood pressure, temperature), search by patient and code                             | ✅ Done |
+| Transactions          | A `Bundle` that registers a patient and their vital signs in one atomic request; paging with `_count`                           | ✅ Done |
+| Validation and errors | `$validate`, invalid resources, unknown ids (404), deleted records (410), wrong content type (415), all with `OperationOutcome` | ✅ Done |
+| End-to-end flow       | A patient is registered, books an appointment, has vital signs recorded, and their full record is read with `$everything`       | ✅ Done |
 
 ### Risk-based priorities
 
@@ -69,7 +84,13 @@ The project uses Karate the way it works best:
 | **High**     | Appointments, search, versioning, validation                           |
 | **Medium**   | Paging, history, error message details                                 |
 
-Detailed test cases are in [`docs/test-cases.md`](docs/test-cases.md). Defects found will be documented in `docs/defects.md`.
+Detailed test cases are in [`docs/test-cases.md`](docs/test-cases.md).
+
+### 🐞 Defects found
+
+| ID                                                                                               | Severity | Defect                                                                             |
+| ------------------------------------------------------------------------------------------------ | -------- | ---------------------------------------------------------------------------------- |
+| [BUG-001](docs/defects.md#bug-001--a-body-sent-as-textplain-is-answered-with-400-instead-of-415) | Low      | A body sent as `text/plain` is parsed as JSON and answered with 400 instead of 415 |
 
 ---
 
@@ -94,15 +115,16 @@ Detailed test cases are in [`docs/test-cases.md`](docs/test-cases.md). Defects f
 ```text
 healthcare-api-automation-framework
 ├── src/test/java/
-│   ├── karate-config.js           Base URL and settings per environment (docker, public)
+│   ├── karate-config.js           Base URL per environment (docker, public), headers, and
+│   │                              helpers for unique ids, random names and dates
 │   ├── logback-test.xml           Logging
 │   └── healthcare/
 │       ├── HealthcareTest.java    Parallel runner, filtered by tags
 │       ├── patient/               patient.feature, patient-search.feature, versioning.feature
 │       ├── appointment/           practitioner.feature, appointment.feature
 │       ├── observation/           vital-signs.feature
-│       ├── bundle/                transaction.feature, paging.feature
-│       ├── validation/            validate.feature, errors.feature
+│       ├── bundle/                transaction.feature (transactions and paging)
+│       ├── validation/            errors.feature ($validate and error handling)
 │       ├── flows/                 patient-visit.feature
 │       └── common/
 │           ├── helpers/           Reusable features: create-patient, create-practitioner,
@@ -111,9 +133,9 @@ healthcare-api-automation-framework
 │           ├── templates/         FHIR resource templates: Patient, Practitioner,
 │           │                      Appointment, Observation, Bundle
 │           ├── schemas/           Expected shapes of resources and OperationOutcome
-│           ├── data/              CSV test data: patients, vital signs, invalid inputs
-│           └── utils/             JavaScript helpers: unique identifiers, dates
-├── .github/workflows/             CI: the FHIR server as a service container, then the tests
+│           └── data/              CSV test data: patients and vital signs
+├── .github/                       CI: the FHIR server as a service container, the tests, and the published report
+├── report/                        Landing page of the published report
 ├── docs/                          Test strategy, test plan, test cases and defects
 ├── docker-compose.yml             The HAPI FHIR server for local runs
 └── pom.xml
@@ -207,6 +229,9 @@ mvn test
 # Run one group of tests
 mvn test -Dkarate.options="--tags @smoke"
 
+# Run the scenarios that document a known server defect
+mvn test -Dkarate.options="--tags @known-defect"
+
 # No Docker? Run against the public HAPI test server
 mvn test -Dkarate.env=public
 
@@ -225,8 +250,7 @@ GitHub Actions runs the suite on every push to `main`, on every pull request, an
 - **FHIR server as a service container:** HAPI FHIR starts in Docker inside the pipeline, and the tests wait until `/fhir/metadata` answers.
 - **Parallel run:** the features run in 5 parallel threads.
 - **Artifacts:** the Karate HTML report of every run.
-
-Planned: the report published on GitHub Pages.
+- **Published report:** on `main`, the report is published on **[GitHub Pages](https://naksu707.github.io/healthcare-api-automation-framework/)**, with a summary page.
 
 ---
 
@@ -236,12 +260,12 @@ Planned: the report published on GitHub Pages.
 - [x] Patients: CRUD, search, conditional create and versioning
 - [x] Appointments and practitioners
 - [x] Vital signs with LOINC codes
-- [ ] Transactions and paging with `Bundle`
-- [ ] Validation and error handling with `OperationOutcome`
-- [ ] End-to-end flow: a patient visit
+- [x] Transactions and paging with `Bundle`
+- [x] Validation and error handling with `OperationOutcome`
+- [x] End-to-end flow: a patient visit
 - [x] CI with GitHub Actions and the FHIR server as a service container
-- [ ] Report published on GitHub Pages
-- [ ] Test strategy, test plan, test cases and defect reports
+- [x] Report published on GitHub Pages
+- [x] Test strategy, test plan, test cases and defect reports
 
 ---
 

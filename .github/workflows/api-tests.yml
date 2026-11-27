@@ -58,3 +58,47 @@ jobs:
           name: karate-report
           path: target/karate-reports
           if-no-files-found: ignore
+
+  report:
+    name: Publish the report
+    needs: karate
+    # Runs even when a test failed, but only for main (not for pull requests)
+    if: always() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download the Karate report
+        uses: actions/download-artifact@v4
+        with:
+          name: karate-report
+          path: downloads/karate-report
+
+      - name: Build the report site
+        run: bash .github/scripts/build-report-site.sh
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      # GitHub sometimes takes a few seconds to list the artifact it just received.
+      # One retry after a short wait avoids marking a passing run as failed.
+      - name: Deploy to GitHub Pages
+        id: deployment
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+
+      - name: Wait before retrying the deploy
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+
+      - name: Deploy to GitHub Pages (retry)
+        id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4

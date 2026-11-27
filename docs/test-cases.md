@@ -75,11 +75,47 @@ Each vital sign is an `Observation` with the category `vital-signs`, a LOINC cod
 | TC-VIT-05 | A search with `_include` returns the patient together with their vital signs                                                                                                                               | Medium   | `@regression` | `observation/vital-signs.feature` |
 | TC-VIT-06 | A vital sign for a patient who does not exist is rejected (referential integrity)                                                                                                                          | High     | `@negative`   | `observation/vital-signs.feature` |
 
+## Transactions and paging
+
+| ID        | Title                                                                                                                                                     | Priority | Tags          | Feature                      |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------- | ---------------------------- |
+| TC-BUN-01 | A transaction `Bundle` registers a patient and two vital signs in one request; the observations point to the new patient, not to the temporary `urn:uuid` | Critical | `@smoke`      | `bundle/transaction.feature` |
+| TC-BUN-02 | A transaction with one invalid entry saves nothing (atomicity): the patient in the same bundle is not created                                             | Critical | `@regression` | `bundle/transaction.feature` |
+| TC-BUN-03 | Search results come in pages (`_count=2`), and the `next` link returns the rest                                                                           | Medium   | `@regression` | `bundle/transaction.feature` |
+
+### Example: TC-BUN-02
+
+| Step | Action                                                                                                                   | Expected result                                   |
+| ---- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------- |
+| 1    | Send a transaction with a new patient, a heart rate for that patient, and a temperature for a patient who does not exist | 4xx with an `OperationOutcome`                    |
+| 2    | Search patients by the identifier of the new patient                                                                     | No results: the whole transaction was rolled back |
+
 ## Validation and errors
 
-| ID        | Title                                                                                | Priority | Tags        | Feature                     |
-| --------- | ------------------------------------------------------------------------------------ | -------- | ----------- | --------------------------- |
-| TC-VAL-01 | A patient with an invalid gender code is rejected with 400 and an `OperationOutcome` | High     | `@negative` | `validation/errors.feature` |
-| TC-VAL-02 | A resource of the wrong type sent to `/Patient` is rejected with 400                 | High     | `@negative` | `validation/errors.feature` |
-| TC-VAL-03 | A body that is not valid JSON is rejected with 400                                   | Medium   | `@negative` | `validation/errors.feature` |
-| TC-VAL-04 | An unknown resource type answers 404                                                 | Medium   | `@negative` | `validation/errors.feature` |
+| ID        | Title                                                                                | Priority | Tags                        | Feature                     |
+| --------- | ------------------------------------------------------------------------------------ | -------- | --------------------------- | --------------------------- |
+| TC-VAL-01 | A patient with an invalid gender code is rejected with 400 and an `OperationOutcome` | High     | `@negative`                 | `validation/errors.feature` |
+| TC-VAL-02 | A resource of the wrong type sent to `/Patient` is rejected with 400                 | High     | `@negative`                 | `validation/errors.feature` |
+| TC-VAL-03 | A body that is not valid JSON is rejected with 400                                   | Medium   | `@negative`                 | `validation/errors.feature` |
+| TC-VAL-04 | An unknown resource type answers 404                                                 | Medium   | `@negative`                 | `validation/errors.feature` |
+| TC-VAL-05 | `$validate` accepts a valid patient without errors                                   | Medium   | `@negative`                 | `validation/errors.feature` |
+| TC-VAL-06 | `$validate` reports an error for an observation without its required `status`        | High     | `@negative`                 | `validation/errors.feature` |
+| TC-VAL-07 | A body sent as plain text instead of FHIR JSON is rejected with 415 (finds BUG-001)  | Medium   | `@negative` `@known-defect` | `validation/errors.feature` |
+
+## End-to-end flow
+
+| ID         | Title                                                                                                                                                                                | Priority | Tags     | Feature                       |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | -------- | ----------------------------- |
+| TC-FLOW-01 | A patient visit: register the patient and the practitioner, book the appointment, record vital signs, mark the appointment as fulfilled, and read the full record with `$everything` | Critical | `@smoke` | `flows/patient-visit.feature` |
+
+## Totals
+
+| Area                                        | Scenarios                                             |
+| ------------------------------------------- | ----------------------------------------------------- |
+| Patients (register, read, search, versions) | 15                                                    |
+| Practitioners and appointments              | 7                                                     |
+| Vital signs                                 | 11                                                    |
+| Transactions and paging                     | 3                                                     |
+| Validation and errors                       | 7                                                     |
+| End-to-end flow                             | 1                                                     |
+| **Total**                                   | **44** (43 in the normal run, plus 1 `@known-defect`) |

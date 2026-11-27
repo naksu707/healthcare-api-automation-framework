@@ -1,0 +1,41 @@
+{
+  "resourceType": "Bundle",
+  "type": "transaction",
+  "entry": [
+    {
+      "fullUrl": "#(patientUrn)",
+      "resource": {
+        "resourceType": "Patient",
+        "identifier": [{ "system": "#(identifierSystem)", "value": "#(identifierValue)" }],
+        "name": [{ "family": "#(family)", "given": ["Camila"] }],
+        "gender": "female",
+        "birthDate": "1994-08-19"
+      },
+      "request": { "method": "POST", "url": "Patient" }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "category": [{ "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs" }] }],
+        "code": { "coding": [{ "system": "http://loinc.org", "code": "8867-4", "display": "Heart rate" }] },
+        "subject": { "reference": "#(patientUrn)" },
+        "effectiveDateTime": "#(effective)",
+        "valueQuantity": { "value": 68, "unit": "/min", "system": "http://unitsofmeasure.org", "code": "/min" }
+      },
+      "request": { "method": "POST", "url": "Observation" }
+    },
+    {
+      "resource": {
+        "resourceType": "Observation",
+        "status": "final",
+        "category": [{ "coding": [{ "system": "http://terminology.hl7.org/CodeSystem/observation-category", "code": "vital-signs" }] }],
+        "code": { "coding": [{ "system": "http://loinc.org", "code": "8310-5", "display": "Body temperature" }] },
+        "subject": { "reference": "#(secondSubject)" },
+        "effectiveDateTime": "#(effective)",
+        "valueQuantity": { "value": 36.6, "unit": "Cel", "system": "http://unitsofmeasure.org", "code": "Cel" }
+      },
+      "request": { "method": "POST", "url": "Observation" }
+    }
+  ]
+}
