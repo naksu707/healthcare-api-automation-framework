@@ -1,0 +1,19 @@
+{
+  "resourceType": "Appointment",
+  "status": "#(status)",
+  "description": "#(description)",
+  "start": "#(start)",
+  "end": "#(end)",
+  "participant": [
+    {
+      "actor": { "reference": "#('Patient/' + patientId)" },
+      "required": "required",
+      "status": "accepted"
+    },
+    {
+      "actor": { "reference": "#('Practitioner/' + practitionerId)" },
+      "required": "required",
+      "status": "accepted"
+    }
+  ]
+}

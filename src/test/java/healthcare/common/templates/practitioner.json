@@ -1,0 +1,20 @@
+{
+  "resourceType": "Practitioner",
+  "identifier": [
+    {
+      "use": "official",
+      "system": "urn:healthcare-api-automation:practitioner-id",
+      "value": "#(identifierValue)"
+    }
+  ],
+  "active": true,
+  "name": [
+    {
+      "use": "official",
+      "family": "#(family)",
+      "given": ["#(given)"],
+      "prefix": ["Dr."]
+    }
+  ],
+  "gender": "#(gender)"
+}

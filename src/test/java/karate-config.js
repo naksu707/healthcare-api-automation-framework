@@ -39,6 +39,11 @@ function fn() {
     return text;
   };
 
+  // A date (yyyy-mm-dd) a number of days from today, for appointments and observations
+  config.daysFromToday = function (days) {
+    return '' + Java.type('java.time.LocalDate').now().plusDays(days);
+  };
+
   karate.log('Environment:', env, '- FHIR server:', config.fhirBaseUrl);
   return config;
 }

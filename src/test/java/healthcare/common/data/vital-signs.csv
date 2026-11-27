@@ -1,0 +1,7 @@
+vitalSign,loincCode,value,unit
+heart rate,8867-4,72,/min
+respiratory rate,9279-1,16,/min
+body temperature,8310-5,36.8,Cel
+oxygen saturation,2708-6,98,%
+body weight,29463-7,68.5,kg
+body height,8302-2,165,cm

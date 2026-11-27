@@ -5,7 +5,7 @@ Test cases automated against an HL7 FHIR R4 server ([HAPI FHIR](https://hapi.fhi
 **Priority:** Critical · High · Medium
 **Tags:** `@smoke` (quick check of the main paths), `@regression`, `@negative`
 
-All patients are synthetic: their identifiers are random UUIDs under the system `urn:healthcare-api-automation:patient-id`, and every resource a test creates is deleted when the scenario ends.
+All patients are synthetic: their identifiers are random UUIDs under the system `urn:healthcare-api-automation:patient-id`, and every resource a test creates is deleted when the scenario ends, newest first, because the server does not delete a patient while an appointment or an observation still points to them.
 
 ## Patients · Register and read
 
@@ -41,6 +41,39 @@ All patients are synthetic: their identifiers are random UUIDs under the system 
 | 1    | Register a patient with a unique identifier                                    | 201 Created                                                         |
 | 2    | Send the same patient again with `If-None-Exist: identifier=<system>\|<value>` | 200 OK: the server returns the existing patient and creates nothing |
 | 3    | Search patients by that identifier                                             | Exactly one patient, with the id from step 1                        |
+
+## Practitioners and appointments
+
+| ID        | Title                                                                               | Priority | Tags          | Feature                            |
+| --------- | ----------------------------------------------------------------------------------- | -------- | ------------- | ---------------------------------- |
+| TC-PRA-01 | A practitioner is registered with their title (`Dr.`) and identifier                | High     | `@smoke`      | `appointment/practitioner.feature` |
+| TC-PRA-02 | A practitioner is found by family name                                              | Medium   | `@regression` | `appointment/practitioner.feature` |
+| TC-APT-01 | A patient books an appointment with a practitioner; both are participants           | Critical | `@smoke`      | `appointment/appointment.feature`  |
+| TC-APT-02 | Appointments are found by patient, and by practitioner and date                     | High     | `@regression` | `appointment/appointment.feature`  |
+| TC-APT-03 | A cancelled appointment gets a new version and is found by its status               | High     | `@regression` | `appointment/appointment.feature`  |
+| TC-APT-04 | An appointment for a patient who does not exist is rejected (referential integrity) | High     | `@negative`   | `appointment/appointment.feature`  |
+| TC-APT-05 | A patient with an appointment cannot be deleted while the appointment exists (409)  | Critical | `@negative`   | `appointment/appointment.feature`  |
+
+### Example: TC-APT-05
+
+| Step | Action                                                                  | Expected result                                                                      |
+| ---- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 1    | Register a patient and a practitioner, and book an appointment for them | 201 Created for each one                                                             |
+| 2    | Delete the patient                                                      | 409 Conflict with an `OperationOutcome`: the appointment still points to the patient |
+| 3    | Read the patient                                                        | 200 OK: the record was not deleted                                                   |
+
+## Vital signs
+
+Each vital sign is an `Observation` with the category `vital-signs`, a LOINC code and a UCUM unit.
+
+| ID        | Title                                                                                                                                                                                                      | Priority | Tags          | Feature                           |
+| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------- | --------------------------------- |
+| TC-VIT-01 | A vital sign is recorded and linked to the patient, with its LOINC code, value and unit (6 data sets from `vital-signs.csv`: heart rate, respiratory rate, temperature, oxygen saturation, weight, height) | Critical | `@regression` | `observation/vital-signs.feature` |
+| TC-VIT-02 | A blood pressure is recorded with its systolic (8480-6) and diastolic (8462-4) components                                                                                                                  | Critical | `@smoke`      | `observation/vital-signs.feature` |
+| TC-VIT-03 | A patient's vital signs are found by category and by LOINC code                                                                                                                                            | High     | `@regression` | `observation/vital-signs.feature` |
+| TC-VIT-04 | A search by value (`value-quantity=gt100`) finds only the high heart rate                                                                                                                                  | High     | `@regression` | `observation/vital-signs.feature` |
+| TC-VIT-05 | A search with `_include` returns the patient together with their vital signs                                                                                                                               | Medium   | `@regression` | `observation/vital-signs.feature` |
+| TC-VIT-06 | A vital sign for a patient who does not exist is rejected (referential integrity)                                                                                                                          | High     | `@negative`   | `observation/vital-signs.feature` |
 
 ## Validation and errors
 

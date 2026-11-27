@@ -15,7 +15,7 @@
 </div>
 
 > [!NOTE]
-> **Status: in progress 🚧** · Phase 1 is done: the framework core, the Patient resource (register, read, search, conditional create, versions, history, deletion), validation errors, and CI with the FHIR server in Docker.
+> **Status: in progress 🚧** · Phases 1 and 2 are done: the framework core and CI, patients (register, search, versions, deletion), practitioners and appointments, vital signs with LOINC codes, and validation errors. Transactions, the end-to-end flow and the published report come next.
 
 ---
 
@@ -55,8 +55,8 @@ The project uses Karate the way it works best:
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Patients              | Register, read, update and delete; search by name, birth date and identifier; conditional create without duplicates             | ✅ Done                                                                     |
 | Versioning            | Each update creates a new version; reading an old version (`vread`) and the history (`_history`)                                | ✅ Done                                                                     |
-| Appointments          | Practitioners, booking an appointment for a patient, changing its status, searching by patient and date                         | Planned                                                                     |
-| Vital signs           | Observations with LOINC codes (heart rate, blood pressure, temperature), search by patient and code                             | Planned                                                                     |
+| Appointments          | Practitioners, booking an appointment for a patient, changing its status, searching by patient and date                         | ✅ Done                                                                     |
+| Vital signs           | Observations with LOINC codes (heart rate, blood pressure, temperature), search by patient and code                             | ✅ Done                                                                     |
 | Transactions          | A `Bundle` that registers a patient and their vital signs in one atomic request; paging with `_count`                           | Planned                                                                     |
 | Validation and errors | `$validate`, invalid resources, unknown ids (404), deleted records (410), wrong content type (415), all with `OperationOutcome` | 🟡 Started: invalid codes, wrong resource type, invalid JSON, unknown types |
 | End-to-end flow       | A patient is registered, books an appointment, has vital signs recorded, and their full record is read with `$everything`       | Planned                                                                     |
@@ -99,13 +99,14 @@ healthcare-api-automation-framework
 │   └── healthcare/
 │       ├── HealthcareTest.java    Parallel runner, filtered by tags
 │       ├── patient/               patient.feature, patient-search.feature, versioning.feature
-│       ├── appointment/           practitioner.feature, appointment.feature   (planned)
+│       ├── appointment/           practitioner.feature, appointment.feature
 │       ├── observation/           vital-signs.feature
 │       ├── bundle/                transaction.feature, paging.feature
 │       ├── validation/            validate.feature, errors.feature
 │       ├── flows/                 patient-visit.feature
 │       └── common/
-│           ├── helpers/           Reusable features: create-patient, delete-resource,
+│           ├── helpers/           Reusable features: create-patient, create-practitioner,
+│           │                      book-appointment, create-observation, delete-resource,
 │           │                      and clean-up.js, which deletes what each scenario created
 │           ├── templates/         FHIR resource templates: Patient, Practitioner,
 │           │                      Appointment, Observation, Bundle
@@ -233,8 +234,8 @@ Planned: the report published on GitHub Pages.
 
 - [x] Framework core: Maven, Karate, the parallel runner, `karate-config.js`, Docker Compose
 - [x] Patients: CRUD, search, conditional create and versioning
-- [ ] Appointments and practitioners
-- [ ] Vital signs with LOINC codes
+- [x] Appointments and practitioners
+- [x] Vital signs with LOINC codes
 - [ ] Transactions and paging with `Bundle`
 - [ ] Validation and error handling with `OperationOutcome`
 - [ ] End-to-end flow: a patient visit
