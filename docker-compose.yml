@@ -1,0 +1,9 @@
+# The HAPI FHIR server (FHIR R4) for local runs: http://localhost:8080/fhir
+# It takes about a minute to start. Check it with:
+#   curl http://localhost:8080/fhir/metadata
+services:
+  fhir:
+    image: hapiproject/hapi:latest
+    container_name: hapi-fhir
+    ports:
+      - "8080:8080"

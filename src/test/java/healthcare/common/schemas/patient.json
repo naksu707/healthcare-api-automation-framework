@@ -1,0 +1,12 @@
+{
+  "resourceType": "Patient",
+  "id": "#string",
+  "meta": {
+    "versionId": "#string",
+    "lastUpdated": "#regex \\d{4}-\\d{2}-\\d{2}T.+"
+  },
+  "identifier": "#[_ > 0]",
+  "name": "#[_ > 0]",
+  "gender": "#string",
+  "birthDate": "#regex \\d{4}-\\d{2}-\\d{2}"
+}

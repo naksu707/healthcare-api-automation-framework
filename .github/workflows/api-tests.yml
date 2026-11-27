@@ -1,0 +1,60 @@
+name: API tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: api-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  karate:
+    name: Karate · FHIR R4
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    # A fresh HAPI FHIR server for every run, so results never depend on other users' data
+    services:
+      fhir:
+        image: hapiproject/hapi:latest
+        ports:
+          - 8080:8080
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+
+      - name: Wait for the FHIR server
+        run: |
+          deadline=$((SECONDS + 300))
+          until curl --silent --fail --output /dev/null http://localhost:8080/fhir/metadata; do
+            if (( SECONDS >= deadline )); then
+              echo "::error::The FHIR server did not start in 5 minutes"
+              exit 1
+            fi
+            echo "Waiting for the FHIR server ($SECONDS seconds so far)"
+            sleep 5
+          done
+          echo "The FHIR server is ready after $SECONDS seconds"
+
+      - name: Run the tests
+        run: mvn --batch-mode test
+
+      - name: Upload the Karate report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: karate-report
+          path: target/karate-reports
+          if-no-files-found: ignore

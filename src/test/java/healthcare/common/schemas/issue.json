@@ -1,0 +1,4 @@
+{
+  "severity": "#regex (fatal|error|warning|information)",
+  "code": "#string"
+}

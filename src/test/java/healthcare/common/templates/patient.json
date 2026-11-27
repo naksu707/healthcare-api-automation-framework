@@ -1,0 +1,27 @@
+{
+  "resourceType": "Patient",
+  "identifier": [
+    {
+      "use": "usual",
+      "system": "#(identifierSystem)",
+      "value": "#(identifierValue)"
+    }
+  ],
+  "active": true,
+  "name": [
+    {
+      "use": "official",
+      "family": "#(family)",
+      "given": ["#(given)"]
+    }
+  ],
+  "telecom": [
+    {
+      "system": "phone",
+      "value": "#(phone)",
+      "use": "mobile"
+    }
+  ],
+  "gender": "#(gender)",
+  "birthDate": "#(birthDate)"
+}
