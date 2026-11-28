@@ -4,15 +4,19 @@
 
 **API test automation for a healthcare records server (HL7 FHIR), with Karate, Java and Docker**
 
-![Karate](https://img.shields.io/badge/Karate-000000?style=flat-square)
-![Java](https://img.shields.io/badge/Java-21-ED8B00?style=flat-square&logo=openjdk&logoColor=white)
-![Maven](https://img.shields.io/badge/Maven-C71A36?style=flat-square&logo=apachemaven&logoColor=white)
-![JUnit5](https://img.shields.io/badge/JUnit5-25A162?style=flat-square&logo=junit5&logoColor=white)
-![HL7 FHIR](https://img.shields.io/badge/HL7_FHIR-R4-E44D26?style=flat-square)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
+<p align="center">
+<img src="https://img.shields.io/badge/Karate-F9B7D6?style=flat-square" alt="Karate" />
+<img src="https://img.shields.io/badge/Java-21-D4B8F5?style=flat-square&labelColor=B8A4E3&logo=openjdk&logoColor=5B4688" alt="Java 21" />
+<img src="https://img.shields.io/badge/Maven-ADBEF7?style=flat-square&logo=apachemaven&logoColor=5B4688" alt="Maven" />
+<img src="https://img.shields.io/badge/JUnit5-A8DDF0?style=flat-square&logo=junit5&logoColor=5B4688" alt="JUnit5" />
+<img src="https://img.shields.io/badge/HL7_FHIR-R4-FBE3A9?style=flat-square&labelColor=B8A4E3" alt="HL7 FHIR R4" />
+<img src="https://img.shields.io/badge/Docker-F9C6B6?style=flat-square&logo=docker&logoColor=5B4688" alt="Docker" />
+<img src="https://img.shields.io/badge/GitHub_Actions-F9B7D6?style=flat-square&logo=githubactions&logoColor=5B4688" alt="GitHub Actions" />
+</p>
 
-[![API tests](https://github.com/naksu707/healthcare-api-automation-framework/actions/workflows/api-tests.yml/badge.svg)](https://github.com/naksu707/healthcare-api-automation-framework/actions/workflows/api-tests.yml)
+<p align="center">
+<a href="https://github.com/naksu707/healthcare-api-automation-framework/actions/workflows/api-tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/naksu707/healthcare-api-automation-framework/api-tests.yml?style=flat-square&label=API%20tests&labelColor=B8A4E3&logo=githubactions&logoColor=5B4688" alt="API tests" /></a>
+</p>
 
 **[📊 Latest test report](https://naksu707.github.io/healthcare-api-automation-framework/)** · **[🧪 Test cases](docs/test-cases.md)** · **[🧭 Test strategy](docs/test-strategy.md)** · **[🗓️ Test plan](docs/test-plan.md)** · **[🐞 Defects](docs/defects.md)**
 
